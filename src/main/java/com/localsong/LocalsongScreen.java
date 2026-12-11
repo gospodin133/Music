@@ -524,11 +524,23 @@ public class LocalsongScreen extends Screen {
                     int col = (a << 24) | (j == idx ? 0xFFFFFF : 0x9C8CCB);
                     int ly = cy + Math.round((j - lyricPos) * 12);
                     if (ly >= y0 + 30 && ly <= y1 - 8) {
-                        ctx.drawTextWithShadow(font, font.trimToWidth(lines.get(j).text(), rw), rx, ly, col);
+                        ctx.drawTextWithShadow(font, font.trimToWidth(lines.get(j).toString(), rw), rx, ly, col);
                     }
                 }
             }
         }
         drawBars(ctx, lev, x0, x1, y1 - 4, time);
+    }
+
+    private void drawTracks(DrawContext ctx, TextRenderer font, Track cur, boolean playing) {
+    }
+
+    private void drawLists(DrawContext ctx, TextRenderer font, Track cur, boolean playing) {
+    }
+
+    private void drawBottom(DrawContext ctx, TextRenderer font, Track cur, long ms) {
+    }
+
+    private void drawBtn(DrawContext ctx, TextRenderer font, Btn o) {
     }
 }
