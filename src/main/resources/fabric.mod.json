@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "localsong",
+  "version": "${version}",
+  "name": "Localsong",
+  "description": "Local music player: playlists, favorites, beat visualizer and synced lyrics for your own OGG files.",
+  "authors": ["gospodin133"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.localsong.LocalsongClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
