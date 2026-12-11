@@ -532,13 +532,87 @@ public class LocalsongScreen extends Screen {
         drawBars(ctx, lev, x0, x1, y1 - 4, time);
     }
 
-    private void drawTracks(DrawContext ctx, TextRenderer font, Track cur, boolean playing) {
+         private void drawTracks(DrawContext ctx, TextRenderer font, Track cur, boolean playing) {
+        int acc = 0xFF000000 | Ui.accent(cur);
+        for (int i = 0; i < cap; i++) {
+            Track t = trackAt(i);
+            if (t == null) {
+                continue;
+            }
+            int x = x0 + (i % cols) * (cardW + 6);
+            int y = y0 + (i / cols) * (cardH + 6);
+            boolean isCur = cur != null && cur.id.equals(t.id);
+            boolean hov = cCard[i].b.isHovered();
+
+            ctx.fill(x, y, x + cardW, y + cardH, isCur ? 0x553B236E : (hov ? 0x33FFFFFF : 0x22000000));
+            ctx.fill(x, y, x + cardW, y + 1, isCur ? acc : 0x448E7CC3);
+            ctx.fill(x, y + cardH - 1, x + cardW, y + cardH, isCur ? acc : 0x448E7CC3);
+            ctx.fill(x, y, x + 1, y + cardH, isCur ? acc : 0x448E7CC3);
+            ctx.fill(x + cardW - 1, y, x + cardW, y + cardH, isCur ? acc : 0x448E7CC3);
+
+            int iconSize = cardH - 8;
+            Ui.cover(ctx, t, x + 4, y + 4, iconSize);
+
+            int tx = x + 4 + iconSize + 6;
+            int tw = Math.max(10, x + cardW - tx - 4);
+            String title = font.trimToWidth(t.title, tw);
+            ctx.drawTextWithShadow(font, title, tx, y + 5, isCur ? acc : 0xFFFFFFFF);
+            if (t.ms > 0) {
+                ctx.drawTextWithShadow(font, LocalsongClient.formatMs(t.ms), tx, y + 17, 0xFF9C8CCB);
+            }
+        }
+        int totalPages = Math.max(1, (filtered.size() + cap - 1) / cap);
+        String pageInfo = (tPage + 1) + " / " + totalPages;
+        ctx.drawTextWithShadow(font, pageInfo, (x0 + x1 - font.getWidth(pageInfo)) / 2, y1 - 11, 0xFFB8A9DC);
     }
 
     private void drawLists(DrawContext ctx, TextRenderer font, Track cur, boolean playing) {
+        int acc = 0xFF000000 | Ui.accent(cur);
+        for (int i = 0; i < prows; i++) {
+            int idx = lPage * prows + i;
+            if (idx >= LocalsongClient.PLAYLISTS.size()) {
+                continue;
+            }
+            Playlist pl = LocalsongClient.PLAYLISTS.get(idx);
+            int y = y0 + i * 22;
+            boolean sel = idx == LocalsongClient.selPl;
+            ctx.fill(x0, y, x0 + lw, y + 20, sel ? 0x55FFFFFF : 0x22000000);
+            if (sel) {
+                ctx.fill(x0, y, x0 + 2, y + 20, acc);
+            }
+            ctx.drawTextWithShadow(font, font.trimToWidth(pl.name, lw - 10), x0 + 6, y + 6,
+                    sel ? 0xFFFFFFFF : 0xFFB8A9DC);
+        }
+
+        int rx = x0 + lw + 8;
+        String plTitle = LocalsongClient.selName();
+        ctx.drawTextWithShadow(font, font.trimToWidth(plTitle, x1 - rx), rx, y0 + 2, 0xFFFFFFFF);
+
+        List<Track> lt = listTracks();
+        for (int i = 0; i < irows; i++) {
+            int idx = iPage * irows + i;
+            if (idx >= lt.size()) {
+                continue;
+            }
+            Track t = lt.get(idx);
+            int y = y0 + 14 + i * 22;
+            ctx.fill(rx, y, x1 - 24, y + 20, 0x22000000);
+            ctx.drawTextWithShadow(font, font.trimToWidth(t.title, x1 - rx - 32), rx + 6, y + 6, 0xFFFFFFFF);
+        }
     }
 
     private void drawBottom(DrawContext ctx, TextRenderer font, Track cur, long ms) {
+        int by = this.height - 38;
+        ctx.fill(sb, by - 2, this.width, this.height, 0xCC0A0618);
+        ctx.fill(sb, by - 2, this.width, by - 1, 0x446B54B0);
+        if (cur != null) {
+            String info = font.trimToWidth(cur.title, Math.max(40, sb - 12));
+            ctx.drawTextWithShadow(font, info, 6, by - 36, 0xFFFFFFFF);
+            if (cur.ms > 0) {
+                String timeStr = LocalsongClient.formatMs(ms) + " / " + LocalsongClient.formatMs(cur.ms);
+                ctx.drawTextWithShadow(font, timeStr, x0, by + 10, 0xFF9C8CCB);
+            }
+        }
     }
 
       private void drawBtn(DrawContext ctx, TextRenderer font, Btn o) {
