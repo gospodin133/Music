@@ -611,5 +611,30 @@ public class LocalsongClient implements ClientModInitializer {
         if (!Files.exists(f)) {
             return;
         }
-        try {
-            String json = F
+                try {
+            String json = Files.readString(f, StandardCharsets.UTF_8);
+            Data d = GSON.fromJson(json, Data.class);
+            if (d == null) {
+                return;
+            }
+            TRACKS.clear();
+            if (d.tracks != null) {
+                TRACKS.addAll(d.tracks);
+            }
+            PLAYLISTS.clear();
+            if (d.playlists != null) {
+                PLAYLISTS.addAll(d.playlists);
+            }
+            FAVS.clear();
+            if (d.favs != null) {
+                FAVS.addAll(d.favs);
+            }
+            shuffle = d.shuffle;
+            repeat = d.repeat;
+            mini = d.mini;
+            selPl = PLAYLISTS.isEmpty() ? -1 : Math.min(selPl, PLAYLISTS.size() - 1);
+        } catch (Exception e) {
+            LOGGER.warn("Не удалось загрузить данные", e);
+        }
+    }
+}
