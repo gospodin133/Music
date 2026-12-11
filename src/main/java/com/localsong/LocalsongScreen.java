@@ -541,6 +541,57 @@ public class LocalsongScreen extends Screen {
     private void drawBottom(DrawContext ctx, TextRenderer font, Track cur, long ms) {
     }
 
-    private void drawBtn(DrawContext ctx, TextRenderer font, Btn o) {
+      private void drawBtn(DrawContext ctx, TextRenderer font, Btn o) {
+        if (!o.b.visible) {
+            return;
+        }
+        int x = o.b.getX();
+        int y = o.b.getY();
+        int w = o.b.getWidth();
+        int h = o.b.getHeight();
+        boolean active = o.on.getAsBoolean();
+        boolean hovered = o.b.isHovered();
+        int acc = 0xFF000000 | Ui.accent(LocalsongClient.current);
+
+        if (o.kind == K_NAV) {
+            if (active || hovered) {
+                ctx.fill(x, y, x + w, y + h, active ? 0x55FFFFFF : 0x22FFFFFF);
+            }
+            if (active) {
+                ctx.fill(0, y, 3, y + h, acc);
+            }
+            String txt = o.label.get();
+            ctx.drawTextWithShadow(font, font.trimToWidth(txt, w - 12), x + 8, y + (h - 8) / 2,
+                    active ? 0xFFFFFFFF : 0xFFB8A9DC);
+            return;
+        }
+
+        if (o.kind == K_PILL) {
+            int bg = active ? acc : (hovered ? 0x44FFFFFF : 0x22000000);
+            ctx.fill(x, y, x + w, y + h, bg);
+            ctx.fill(x, y, x + w, y + 1, active ? 0xFFFFFFFF : 0x558E7CC3);
+            ctx.fill(x, y + h - 1, x + w, y + h, active ? 0xFFFFFFFF : 0x558E7CC3);
+            ctx.fill(x, y, x + 1, y + h, active ? 0xFFFFFFFF : 0x558E7CC3);
+            ctx.fill(x + w - 1, y, x + w, y + h, active ? 0xFFFFFFFF : 0x558E7CC3);
+            String txt = o.label.get();
+            int tw = font.getWidth(txt);
+            ctx.drawTextWithShadow(font, txt, x + (w - tw) / 2, y + (h - 8) / 2, 0xFFFFFFFF);
+            return;
+        }
+
+        String sym = switch (o.kind) {
+            case K_PREV -> "|<";
+            case K_NEXT -> ">|";
+            case K_PLAY -> active ? "||" : ">";
+            case K_HEART -> active ? "<3" : "+";
+            case K_PLUS -> "+";
+            case K_MINUS -> "-";
+            default -> "";
+        };
+        if (!sym.isEmpty()) {
+            int col = active ? acc : (hovered ? 0xFFFFFFFF : 0xFFD8CFF0);
+            int tw = font.getWidth(sym);
+            ctx.drawTextWithShadow(font, sym, x + (w - tw) / 2, y + (h - 8) / 2, col);
+        }
     }
-}
+                }
