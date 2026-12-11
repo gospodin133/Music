@@ -515,5 +515,20 @@ public class LocalsongScreen extends Screen {
                     if (j < 0 || j >= lines.size()) {
                         continue;
                     }
-                    float dist = Math.abs(j - lyricPos);
-          
+                float dist = Math.abs(j - lyricPos);
+                    if (dist > 2.5f) {
+                        continue;
+                    }
+                    float alpha = Math.max(0f, 1f - dist / 2.5f);
+                    int a = Math.max(20, (int) (alpha * 255));
+                    int col = (a << 24) | (j == idx ? 0xFFFFFF : 0x9C8CCB);
+                    int ly = cy + Math.round((j - lyricPos) * 12);
+                    if (ly >= y0 + 30 && ly <= y1 - 8) {
+                        ctx.drawTextWithShadow(font, font.trimToWidth(lines.get(j).text(), rw), rx, ly, col);
+                    }
+                }
+            }
+        }
+        drawBars(ctx, lev, x0, x1, y1 - 4, time);
+    }
+}
